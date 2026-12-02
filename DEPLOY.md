@@ -139,6 +139,7 @@ Share the `https://dxxxxxxxx.cloudfront.net` address. Visiting the plain Elastic
 
 ## Costs
 
-The free tier covers one small EC2 instance, a `db.t3.micro` SQL Server Express database and small S3/CloudFront usage
-for 12 months on a new account. Set a **billing alarm** (Billing → Budgets → zero-spend budget) so you are told
+New AWS accounts get free-tier usage or credits that cover a setup this small (one small EC2 instance,
+a `db.t3.micro` SQL Server Express database, light S3/CloudFront use). The exact offer changes, so check
+the AWS Free Tier page for your account. Set a **billing alarm** (Billing → Budgets → zero-spend budget) so you are told
 before anything is charged. To stop all charges, terminate the environment and delete the RDS database.
