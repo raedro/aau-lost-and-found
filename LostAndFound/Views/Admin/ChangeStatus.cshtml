@@ -1,0 +1,54 @@
+@model LostAndFound.Models.Item
+
+@{
+    ViewBag.Title = "Change Status";
+    string statusClass = Model.Status == "Pending"  ? "badge bg-warning text-dark"
+                       : Model.Status == "Claimed"  ? "badge bg-primary"
+                       : Model.Status == "Resolved" ? "badge bg-success"
+                       : "badge bg-secondary";
+}
+
+<style>
+    .status-header-box { background:linear-gradient(135deg,#fff,#eaf2ff); padding:30px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); margin-bottom:25px; }
+    .status-header-box h2 { color:#0d6efd; font-weight:bold; }
+    .status-card { background:white; padding:30px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); max-width:650px; margin:auto; }
+    .item-info-box { background:#f8f9fa; padding:18px; border-radius:12px; margin-bottom:25px; }
+    .form-label { font-weight:bold; color:#333; }
+</style>
+
+<div class="status-header-box d-flex justify-content-between align-items-center flex-wrap">
+    <div>
+        <h2>Change Item Status</h2>
+        <p class="text-muted mb-0">Update the status of the selected item.</p>
+    </div>
+    @Html.ActionLink("Back to Dashboard", "Index", "Admin", null, new { @class = "btn btn-outline-secondary mt-2" })
+</div>
+
+<div class="status-card">
+    <div class="item-info-box">
+        <h5 class="mb-1">@Model.Title</h5>
+        <span class="text-muted">Current Status:</span>
+        <span class="@statusClass ms-2">@Model.Status</span>
+    </div>
+
+    @using (Html.BeginForm("ChangeStatus", "Admin", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+        @Html.HiddenFor(x => x.ItemId)
+
+        <div class="mb-3">
+            <label class="form-label">New Status</label>
+            @Html.DropDownListFor(m => m.Status,
+                (IEnumerable<SelectListItem>)ViewBag.StatusOptions,
+                "-- Select Status --",
+                new { @class = "form-select" })
+            @Html.ValidationMessageFor(x => x.Status, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mt-4">
+            <input type="submit" value="Save Status" class="btn btn-primary" />
+            @Html.ActionLink("Cancel", "Index", "Admin", null, new { @class = "btn btn-outline-secondary ms-2" })
+        </div>
+    }
+</div>

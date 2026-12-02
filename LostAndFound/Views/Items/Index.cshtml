@@ -1,0 +1,123 @@
+﻿@model IEnumerable<LostAndFound.Models.Item>
+
+@{
+    ViewBag.Title = "Items";
+    bool isLoggedIn    = Session["UserId"] != null;
+    bool isAdmin       = Session["Role"] != null && Session["Role"].ToString() == "Admin";
+    int  currentUserId = isLoggedIn ? (int)Session["UserId"] : -1;
+}
+
+<style>
+    .page-header-box { background:linear-gradient(135deg,#fff,#eaf2ff); padding:30px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); margin-bottom:25px; }
+    .page-header-box h2 { color:#0d6efd; font-weight:bold; margin-bottom:8px; }
+    .table-card { background:white; padding:25px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+    .table thead th { background-color:#0d6efd; color:white; vertical-align:middle; }
+    .table td { vertical-align:middle; }
+    .empty-box { background:white; padding:35px; border-radius:16px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+</style>
+
+<div class="page-header-box">
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+            <h2>📋 Items List</h2>
+            <p class="text-muted mb-0">Browse all lost and found items.</p>
+        </div>
+        <div class="mt-2">
+            @Html.ActionLink("+ Report Item", "Create", null, new { @class = "btn btn-success me-2" })
+            @Html.ActionLink("My Items", "MyItems", null, new { @class = "btn btn-outline-primary" })
+        </div>
+    </div>
+</div>
+
+<div class="table-card mb-4">
+    @using (Html.BeginForm("Index", "Items", FormMethod.Get))
+    {
+        <div class="row g-2 mb-3">
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Category</label>
+                @Html.DropDownList("categoryId", (IEnumerable<SelectListItem>)ViewBag.Categories, "All Categories", new { @class = "form-select" })
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Location</label>
+                @Html.DropDownList("locationId", (IEnumerable<SelectListItem>)ViewBag.Locations, "All Locations", new { @class = "form-select" })
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Type</label>
+                @Html.DropDownList("itemType",
+                    new List<SelectListItem> {
+                        new SelectListItem { Text="Lost",  Value="Lost",  Selected=ViewBag.SelectedItemType=="Lost" },
+                        new SelectListItem { Text="Found", Value="Found", Selected=ViewBag.SelectedItemType=="Found" }
+                    }, "All Types", new { @class = "form-select" })
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Status</label>
+                @Html.DropDownList("status",
+                    new List<SelectListItem> {
+                        new SelectListItem { Text="Pending",  Value="Pending",  Selected=ViewBag.SelectedStatus=="Pending" },
+                        new SelectListItem { Text="Claimed",  Value="Claimed",  Selected=ViewBag.SelectedStatus=="Claimed" },
+                        new SelectListItem { Text="Resolved", Value="Resolved", Selected=ViewBag.SelectedStatus=="Resolved" },
+                        new SelectListItem { Text="Closed",   Value="Closed",   Selected=ViewBag.SelectedStatus=="Closed" }
+                    }, "All Statuses", new { @class = "form-select" })
+            </div>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            @Html.ActionLink("Clear", "Index", null, new { @class = "btn btn-outline-secondary ms-2" })
+        </div>
+    }
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-card">
+        <table class="table table-hover table-bordered">
+            <thead>
+                <tr>
+                    <th style="width:80px;">Image</th>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th style="width:220px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    string typeClass   = item.ItemType == "Lost" ? "badge bg-danger" : "badge bg-success";
+                    string statusClass = item.Status == "Pending" ? "badge bg-warning text-dark"
+                                      : item.Status == "Claimed"  ? "badge bg-primary"
+                                      : item.Status == "Resolved" ? "badge bg-success"
+                                      : "badge bg-secondary";
+                    <tr>
+                        <td>
+                            <img src="@ImageStorage.Url(Url, item.ImagePath)"
+                                 alt="@item.Title" style="width:65px;height:50px;object-fit:cover;border-radius:6px;" />
+                        </td>
+                        <td><strong>@item.Title</strong></td>
+                        <td><span class="@typeClass">@item.ItemType</span></td>
+                        <td><span class="@statusClass">@item.Status</span></td>
+                        <td>@item.Date</td>
+                        <td>
+                            @Html.ActionLink("View", "Details", new { id = item.ItemId }, new { @class = "btn btn-sm btn-outline-info" })
+                            @if (isAdmin || (isLoggedIn && item.UserId == currentUserId))
+                            {
+                                @Html.ActionLink("Edit",   "Edit",   new { id = item.ItemId }, new { @class = "btn btn-sm btn-outline-warning" })
+                                @Html.ActionLink("Delete", "Delete", new { id = item.ItemId }, new { @class = "btn btn-sm btn-outline-danger" })
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="empty-box">
+        <h4>No items found</h4>
+        <p class="text-muted">No items match your filters.</p>
+        @Html.ActionLink("Clear Filters", "Index", null, new { @class = "btn btn-outline-secondary me-2" })
+        @Html.ActionLink("Report New Item", "Create", null, new { @class = "btn btn-success" })
+    </div>
+}

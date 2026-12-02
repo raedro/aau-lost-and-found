@@ -1,0 +1,71 @@
+@model IEnumerable<LostAndFound.Models.Item>
+
+@{
+    ViewBag.Title = "My Items";
+}
+
+<style>
+    .page-header-box { background:linear-gradient(135deg,#fff,#eaf2ff); padding:30px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); margin-bottom:25px; }
+    .page-header-box h2 { color:#0d6efd; font-weight:bold; }
+    .table-card { background:white; padding:25px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+    .table thead th { background-color:#0d6efd; color:white; vertical-align:middle; }
+    .table td { vertical-align:middle; }
+    .empty-box { background:white; padding:35px; border-radius:16px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+</style>
+
+<div class="page-header-box d-flex justify-content-between align-items-center flex-wrap">
+    <div>
+        <h2>My Reported Items</h2>
+        <p class="text-muted mb-0">Manage the lost or found items that you reported.</p>
+    </div>
+    <div class="mt-2">
+        @Html.ActionLink("+ Report New Item", "Create", null, new { @class = "btn btn-success me-2" })
+        @Html.ActionLink("All Items", "Index", null, new { @class = "btn btn-outline-primary" })
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-card">
+        <table class="table table-hover table-bordered">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th style="width:200px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    string typeClass   = item.ItemType == "Lost" ? "badge bg-danger" : "badge bg-success";
+                    string statusClass = item.Status == "Pending"  ? "badge bg-warning text-dark"
+                                       : item.Status == "Claimed"  ? "badge bg-primary"
+                                       : item.Status == "Resolved" ? "badge bg-success"
+                                       : "badge bg-secondary";
+                    <tr>
+                        <td><strong>@item.Title</strong></td>
+                        <td><span class="@typeClass">@item.ItemType</span></td>
+                        <td><span class="@statusClass">@item.Status</span></td>
+                        <td>@item.Date</td>
+                        <td>
+                            @Html.ActionLink("View",   "Details", new { id = item.ItemId }, new { @class = "btn btn-sm btn-outline-info" })
+                            @Html.ActionLink("Edit",   "Edit",    new { id = item.ItemId }, new { @class = "btn btn-sm btn-outline-warning" })
+                            @Html.ActionLink("Delete", "Delete",  new { id = item.ItemId }, new { @class = "btn btn-sm btn-outline-danger" })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="empty-box">
+        <h4>No items yet</h4>
+        <p class="text-muted">You haven't reported any lost or found items.</p>
+        @Html.ActionLink("Report First Item", "Create", null, new { @class = "btn btn-success" })
+    </div>
+}

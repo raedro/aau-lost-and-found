@@ -1,0 +1,77 @@
+@model LostAndFound.Models.User
+
+@{
+    ViewBag.Title = "AAU Register";
+}
+
+<div class="auth-wrap">
+    <div class="auth-head">
+        <img src="@Url.Content("~/Content/images/aau-logo.jpg")" alt="AAU Logo" class="auth-logo" />
+        <h1 class="auth-title">Al-Ahliyya Amman University</h1>
+        <p class="auth-sub">Lost &amp; Found System</p>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-card-head">
+            <h2>Create an account</h2>
+            <p>Enter your details to register for the system</p>
+        </div>
+
+        <div class="auth-card-body">
+            @if (ViewBag.Message != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Message</div>
+            }
+
+            @using (Html.BeginForm("Register", "Account", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    @Html.TextBoxFor(x => x.FullName, new { @class = "form-control", placeholder = "Enter full name" })
+                    @Html.ValidationMessageFor(x => x.FullName, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Student ID</label>
+                    @Html.TextBoxFor(x => x.StudentId, new { @class = "form-control", placeholder = "e.g. 2021012345" })
+                    @Html.ValidationMessageFor(x => x.StudentId, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    @Html.TextBoxFor(x => x.Email, new { @class = "form-control", placeholder = "student@ammanu.edu.jo" })
+                    @Html.ValidationMessageFor(x => x.Email, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Confirm Email</label>
+                    @Html.TextBoxFor(x => x.ConfirmEmail, new { @class = "form-control", placeholder = "student@ammanu.edu.jo" })
+                    @Html.ValidationMessageFor(x => x.ConfirmEmail, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    @Html.PasswordFor(x => x.Password, new { @class = "form-control", placeholder = "At least 8 characters" })
+                    @Html.ValidationMessageFor(x => x.Password, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Confirm Password</label>
+                    @Html.PasswordFor(x => x.ConfirmPassword, new { @class = "form-control", placeholder = "Repeat password" })
+                    @Html.ValidationMessageFor(x => x.ConfirmPassword, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="d-grid">
+                    <input type="submit" value="Create account" class="btn btn-primary" />
+                </div>
+            }
+        </div>
+
+        <div class="auth-foot">
+            Already have an account? @Html.ActionLink("Log in here", "Login", "Account")
+        </div>
+    </div>
+</div>

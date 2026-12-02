@@ -1,0 +1,9 @@
+@model System.Web.Mvc.HandleErrorInfo
+@{
+    ViewBag.Title = "Error";
+}
+<div class="alert alert-danger mt-4">
+    <h2>An error occurred</h2>
+    <p>Sorry, an unexpected error occurred. Please try again.</p>
+    @Html.ActionLink("Back to Home", "Index", "Home", null, new { @class = "btn btn-primary mt-2" })
+</div>

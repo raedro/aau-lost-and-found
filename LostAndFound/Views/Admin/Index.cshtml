@@ -1,0 +1,112 @@
+﻿@model IEnumerable<LostAndFound.Models.Item>
+
+@{
+    ViewBag.Title = "Admin Dashboard";
+}
+
+<style>
+    .admin-header-box { background:linear-gradient(135deg,#fff,#eaf2ff); padding:30px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); margin-bottom:25px; }
+    .admin-header-box h2 { color:#0d6efd; font-weight:bold; }
+    .admin-card { background:white; padding:25px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+    .table thead th { background-color:#0d6efd; color:white; vertical-align:middle; }
+    .table td { vertical-align:middle; }
+    .stats-box { background:white; padding:20px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); text-align:center; margin-bottom:20px; }
+    .stats-box h5 { color:#0d6efd; font-weight:bold; margin-bottom:4px; }
+    .stats-box span { font-size:26px; font-weight:bold; }
+    .empty-box { background:white; padding:35px; border-radius:16px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+</style>
+
+<div class="admin-header-box d-flex justify-content-between align-items-center flex-wrap">
+    <div>
+        <h2>⚙ Admin Dashboard</h2>
+        <p class="text-muted mb-0">Manage all reported lost and found items.</p>
+    </div>
+    <div class="mt-2">
+        @Html.ActionLink("Manage Claims", "Claims", "Admin", null, new { @class = "btn btn-primary me-2" })
+        @Html.ActionLink("All Items", "Index", "Items", null, new { @class = "btn btn-outline-primary me-2" })
+        @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "d-inline" }))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger">Logout</button>
+        }
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="row">
+        <div class="col-6 col-md-3">
+            <div class="stats-box">
+                <h5>Total</h5>
+                <span>@Model.Count()</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stats-box">
+                <h5>Lost</h5>
+                <span class="text-danger">@Model.Count(x => x.ItemType == "Lost")</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stats-box">
+                <h5>Found</h5>
+                <span class="text-success">@Model.Count(x => x.ItemType == "Found")</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stats-box">
+                <h5>Pending</h5>
+                <span class="text-warning">@Model.Count(x => x.Status == "Pending")</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <table class="table table-hover table-bordered">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th style="width:200px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    string typeClass   = item.ItemType == "Lost" ? "badge bg-danger" : "badge bg-success";
+                    string statusClass = item.Status == "Pending"  ? "badge bg-warning text-dark"
+                                       : item.Status == "Claimed"  ? "badge bg-primary"
+                                       : item.Status == "Resolved" ? "badge bg-success"
+                                       : "badge bg-secondary";
+                    <tr>
+                        <td><strong>@item.Title</strong></td>
+                        <td><span class="@typeClass">@item.ItemType</span></td>
+                        <td><span class="@statusClass">@item.Status</span></td>
+                        <td>@item.Date</td>
+                        <td>
+                            @Html.ActionLink("Change Status", "ChangeStatus", new { id = item.ItemId }, new { @class = "btn btn-sm btn-warning me-1" })
+                            @Html.ActionLink("View", "Details", "Items", new { id = item.ItemId }, new { @class = "btn btn-sm btn-outline-info me-1" })
+                            @using (Html.BeginForm("DeleteItem", "Admin", new { id = item.ItemId }, FormMethod.Post, new { style = "display:inline;" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Delete this item and all its messages? This cannot be undone.');">
+                                    Delete
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="empty-box">
+        <h4>No items to manage</h4>
+        <p class="text-muted">There are no reported items yet.</p>
+    </div>
+}

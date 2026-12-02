@@ -1,0 +1,96 @@
+﻿@{
+    ViewBag.Title = "AAU Home";
+    ViewBag.FullWidth = true;
+}
+
+<section class="aau-hero">
+    <div class="container">
+        <div style="max-width:48rem;">
+            <img src="@Url.Content("~/Content/images/aau-logo.jpg")" alt="AAU Logo" class="aau-hero-logo" />
+            <h1>
+                Al-Ahliyya Amman University
+                <span class="hero-gold">Lost &amp; Found</span>
+            </h1>
+            <p class="hero-lead">
+                A dedicated institutional platform to report missing belongings and claim found
+                items across the campus. We help the university community stay connected and organized.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                @Html.ActionLink("Report an Item", "Create", "Items", null, new { @class = "btn btn-gold btn-lg px-4" })
+                @Html.ActionLink("Browse Items", "Index", "Items", null, new { @class = "btn btn-hero-outline btn-lg px-4" })
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5" style="background:rgba(29,53,87,.03); border-bottom:1px solid var(--aau-border);">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-ico" style="color:#ef4444; background:rgba(239,68,68,.08);">🔎</div>
+                    <div>
+                        <div class="stat-lbl">Items Lost</div>
+                        <div class="stat-num">@ViewBag.LostItems</div>
+                        <div class="stat-desc">Reported missing</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-ico" style="color:#1d3557;">📦</div>
+                    <div>
+                        <div class="stat-lbl">Items Found</div>
+                        <div class="stat-num">@ViewBag.FoundItems</div>
+                        <div class="stat-desc">Waiting to be claimed</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-ico" style="color:#16a34a; background:rgba(22,163,74,.08);">✅</div>
+                    <div>
+                        <div class="stat-lbl">Total Reports</div>
+                        <div class="stat-num">@ViewBag.TotalItems</div>
+                        <div class="stat-desc">All items on campus</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="mb-4">
+            <h2 class="section-title h3 mb-1">Quick Actions</h2>
+            <p class="text-muted mb-0">Everything you need to report or recover an item on campus</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">📦</div>
+                    <h3>Lost Items</h3>
+                    <p>Browse all reported lost items and check if yours was found.</p>
+                    @Html.ActionLink("View Items", "Index", "Items", null, new { @class = "btn btn-outline-primary" })
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">➕</div>
+                    <h3>Report Item</h3>
+                    <p>Add a new lost or found item with location and description.</p>
+                    @Html.ActionLink("Report Now", "Create", "Items", null, new { @class = "btn btn-outline-primary" })
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">✉️</div>
+                    <h3>Messages</h3>
+                    <p>View messages from other users about lost &amp; found items.</p>
+                    @Html.ActionLink("Open Inbox", "Inbox", "Messages", null, new { @class = "btn btn-outline-primary" })
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

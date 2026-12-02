@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - AAU Lost &amp; Found</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body>
+    <nav class="navbar navbar-expand-sm aau-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 p-0" href="@Url.Action("Index", "Home")">
+                <img src="@Url.Content("~/Content/images/aau-logo.jpg")" alt="AAU Logo" class="aau-logo" />
+                <span class="d-none d-sm-block">
+                    <span class="aau-brand-title d-block">Al-Ahliyya Amman University</span>
+                    <span class="aau-brand-sub">Lost &amp; Found System</span>
+                </span>
+            </a>
+
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse"
+                    data-bs-target=".navbar-collapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-end">
+                <ul class="navbar-nav align-items-sm-center gap-sm-3">
+                    <li class="nav-item">
+                        @Html.ActionLink("Browse Items", "Index", "Items",
+                            new { area = "" }, new { @class = "nav-link" })
+                    </li>
+
+                    @if (Session["UserName"] != null)
+                    {
+                        <li class="nav-item">
+                            @Html.ActionLink("Report Item", "Create", "Items",
+                                new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("My Items", "MyItems", "Items",
+                                new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("Messages", "Inbox", "Messages",
+                                new { area = "" }, new { @class = "nav-link" })
+                        </li>
+
+                        if (Session["Role"] != null && Session["Role"].ToString() == "Admin")
+                        {
+                            <li class="nav-item">
+                                @Html.ActionLink("Admin", "Index", "Admin",
+                                    new { area = "" }, new { @class = "nav-link" })
+                            </li>
+                        }
+
+                        <li class="nav-item">
+                            <span class="nav-link text-muted">Welcome, @Session["UserName"]</span>
+                        </li>
+                        <li class="nav-item">
+                            @using (Html.BeginForm("Logout", "Account", new { area = "" }, FormMethod.Post, new { @class = "d-inline" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-primary btn-sm">Log out</button>
+                            }
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            @Html.ActionLink("Log in", "Login", "Account",
+                                new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("Register", "Register", "Account",
+                                new { area = "" }, new { @class = "btn btn-primary btn-sm" })
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="body-content">
+        @if (ViewBag.FullWidth == true)
+        {
+            @RenderBody()
+        }
+        else
+        {
+            <div class="container mt-4">
+                @RenderBody()
+            </div>
+        }
+    </main>
+
+    <footer class="footer mt-5 py-4">
+        <div class="container text-center text-muted">
+            <p class="mb-0">
+                &copy; @LostAndFound.Infrastructure.Clock.Now.Year &ndash; AAU Lost &amp; Found System
+                &nbsp;|&nbsp; Al-Ahliyya Amman University
+            </p>
+        </div>
+    </footer>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+
+</body>
+</html>

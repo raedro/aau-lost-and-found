@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+out/
+packages/
+*.zip
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Local database files (created automatically on first run)
+**/App_Data/*.mdf
+**/App_Data/*.ldf
+
+# Images uploaded while running locally
+LostAndFound/Content/Uploads/*
+!LostAndFound/Content/Uploads/readme.txt
+
+# Secrets must never be committed
+*.pubxml
+*.publishsettings
+.env

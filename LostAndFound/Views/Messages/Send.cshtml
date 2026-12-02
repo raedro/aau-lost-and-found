@@ -1,0 +1,36 @@
+﻿@{
+    ViewBag.Title = "Send Message";
+}
+
+@Html.ActionLink("Back to Item", "Details", "Items", new { id = ViewBag.ItemId }, new { @class = "back-link" })
+
+<div class="auth-wrap" style="max-width:34rem;">
+    <div class="auth-card">
+        <div class="auth-card-head">
+            <h2>Message @ViewBag.ReceiverName</h2>
+            <p>Regarding item: <strong>@ViewBag.ItemTitle</strong></p>
+        </div>
+
+        <div class="auth-card-body">
+            @using (Html.BeginForm("Send", "Messages", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="itemId" value="@ViewBag.ItemId" />
+
+                <div class="mb-3">
+                    <label class="form-label">Message <span class="text-danger">*</span></label>
+                    <textarea name="messageText" class="form-control" rows="6"
+                              placeholder="Write your message here…" required maxlength="2000"
+                              style="resize:none;"></textarea>
+                    <div class="form-text text-muted">Maximum 2000 characters.</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <input type="submit" value="Send Message" class="btn btn-primary" />
+                    @Html.ActionLink("Cancel", "Details", "Items",
+                        new { id = ViewBag.ItemId }, new { @class = "btn btn-outline-secondary" })
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,63 @@
+﻿@model LostAndFound.Models.Item
+
+@{
+    ViewBag.Title = "Delete Item";
+    string typeClass   = Model.ItemType == "Lost" ? "badge bg-danger" : "badge bg-success";
+    string statusClass = Model.Status == "Pending" ? "badge bg-warning text-dark"
+                       : Model.Status == "Claimed"  ? "badge bg-primary"
+                       : Model.Status == "Resolved" ? "badge bg-success"
+                       : "badge bg-secondary";
+}
+
+<style>
+    .delete-header-box { background:linear-gradient(135deg,#fff,#ffecec); padding:30px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); margin-bottom:25px; }
+    .delete-header-box h2 { color:#dc3545; font-weight:bold; }
+    .delete-card { background:white; padding:30px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+    .info-row { padding:12px 0; border-bottom:1px solid #eee; }
+    .info-label { font-weight:bold; color:#333; }
+    .info-value { color:#555; }
+</style>
+
+<div class="delete-header-box">
+    <h2>Delete Item</h2>
+    <p class="text-muted mb-0">Confirm before permanently removing this item.</p>
+</div>
+
+<div class="delete-card">
+    <div class="alert alert-warning">
+        <strong>⚠ Warning:</strong> This action cannot be undone.
+    </div>
+
+    <h4>@Model.Title</h4>
+    <div class="mb-3">
+        <span class="@typeClass">@Model.ItemType</span>
+        <span class="@statusClass ms-2">@Model.Status</span>
+    </div>
+
+    <div style="background:#f8f9fa;padding:16px;border-radius:10px;margin-bottom:20px;">
+        <strong>Description:</strong>
+        <p class="mb-0 mt-1">@Model.Description</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="info-row"><div class="info-label">Date</div><div class="info-value">@Model.Date</div></div>
+            <div class="info-row"><div class="info-label">Category</div><div class="info-value">@ViewBag.CategoryName</div></div>
+            <div class="info-row"><div class="info-label">Location</div><div class="info-value">@ViewBag.LocationName</div></div>
+        </div>
+        <div class="col-md-6">
+            <div class="info-row"><div class="info-label">Reporter</div><div class="info-value">@Model.ReporterName</div></div>
+            <div class="info-row"><div class="info-label">Email</div><div class="info-value">@Model.ReporterEmail</div></div>
+            <div class="info-row"><div class="info-label">Item ID</div><div class="info-value">#@Model.ItemId</div></div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        @using (Html.BeginForm("Delete", "Items", new { id = Model.ItemId }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="submit" value="Yes, Delete" class="btn btn-danger" />
+            @Html.ActionLink("Cancel", "Details", new { id = Model.ItemId }, new { @class = "btn btn-outline-secondary ms-2" })
+        }
+    </div>
+</div>

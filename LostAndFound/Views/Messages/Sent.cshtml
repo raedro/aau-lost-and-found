@@ -1,0 +1,52 @@
+@model IEnumerable<LostAndFound.Models.Message>
+
+@{
+    ViewBag.Title = "Sent Messages";
+}
+
+<div class="msg-page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+    <div>
+        <h1>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--aau-navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+            Sent Messages
+        </h1>
+        <p>Messages you have sent to item owners.</p>
+    </div>
+    <div class="d-flex gap-2">
+        @Html.ActionLink("Inbox",     "Inbox", "Messages", null, new { @class = "btn btn-outline-primary btn-sm" })
+        @Html.ActionLink("All Items", "Index", "Items",    null, new { @class = "btn btn-outline-secondary btn-sm" })
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="msg-list">
+        @foreach (var msg in Model)
+        {
+            var who = string.IsNullOrWhiteSpace(msg.ReceiverName) ? "Unknown" : msg.ReceiverName;
+            var ini = who.Trim().Length > 0 ? who.Trim().Substring(0, 1).ToUpper() : "?";
+            <a href="@Url.Action("Details", "Messages", new { id = msg.MessageId })" class="msg-row">
+                <span class="msg-avatar">@ini</span>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex justify-content-between gap-2">
+                        <span class="who">To: @who</span>
+                        <span class="when">@msg.Date.ToString("MMM d, HH:mm")</span>
+                    </div>
+                    <span class="re d-block">Re: @msg.ItemTitle</span>
+                    <span class="preview d-block">@msg.MessageText</span>
+                </div>
+            </a>
+        }
+    </div>
+}
+else
+{
+    <div class="msg-empty">
+        <span class="ico">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+        </span>
+        <h2>No sent messages</h2>
+        <p>You have not sent any messages yet.</p>
+        @Html.ActionLink("Browse Items", "Index", "Items", null, new { @class = "btn btn-primary" })
+    </div>
+}

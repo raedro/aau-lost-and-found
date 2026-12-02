@@ -1,0 +1,9 @@
+@{
+    ViewBag.Title = "Page Not Found";
+}
+<div class="alert alert-warning mt-4">
+    <h2>Page not found</h2>
+    <p>The page you are looking for doesn't exist or may have been removed.</p>
+    @Html.ActionLink("Browse Items", "Index", "Items", null, new { @class = "btn btn-primary mt-2 me-2" })
+    @Html.ActionLink("Back to Home", "Index", "Home", null, new { @class = "btn btn-outline-secondary mt-2" })
+</div>

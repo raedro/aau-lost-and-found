@@ -1,0 +1,103 @@
+@model LostAndFound.Models.Item
+
+@{
+    ViewBag.Title = "Edit Item";
+}
+
+<style>
+    .form-header-box { background:linear-gradient(135deg,#fff,#eaf2ff); padding:30px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); margin-bottom:25px; }
+    .form-header-box h2 { color:#0d6efd; font-weight:bold; }
+    .form-card { background:white; padding:30px; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+    .form-label { font-weight:bold; color:#333; }
+</style>
+
+<div class="form-header-box">
+    <h2>Edit Item</h2>
+    <p class="text-muted mb-0">Update the information for this item.</p>
+</div>
+
+<div class="form-card">
+    @using (Html.BeginForm("Edit", "Items", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+        @Html.HiddenFor(x => x.ItemId)
+        @Html.HiddenFor(x => x.Status)
+        @Html.HiddenFor(x => x.ImagePath)
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                @Html.LabelFor(x => x.Title, new { @class = "form-label" })
+                @Html.TextBoxFor(x => x.Title, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.Title, "", new { @class = "text-danger" })
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Item Type</label>
+                @Html.DropDownListFor(x => x.ItemType,
+                    new List<SelectListItem> {
+                        new SelectListItem { Text="Lost",  Value="Lost" },
+                        new SelectListItem { Text="Found", Value="Found" }
+                    }, "-- Select Type --", new { @class = "form-select" })
+                @Html.ValidationMessageFor(x => x.ItemType, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="mb-3">
+            @Html.LabelFor(x => x.Description, new { @class = "form-label" })
+            @Html.TextAreaFor(x => x.Description, new { @class = "form-control", rows = "4" })
+            @Html.ValidationMessageFor(x => x.Description, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                @Html.LabelFor(x => x.Date, new { @class = "form-label" })
+                @Html.TextBoxFor(x => x.Date, new { @class = "form-control", type = "date" })
+                @Html.ValidationMessageFor(x => x.Date, "", new { @class = "text-danger" })
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Category</label>
+                @Html.DropDownListFor(x => x.CategoryId, (IEnumerable<SelectListItem>)ViewBag.Categories, "-- Select Category --", new { @class = "form-select" })
+                @Html.ValidationMessageFor(x => x.CategoryId, "", new { @class = "text-danger" })
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Location</label>
+                @Html.DropDownListFor(x => x.LocationId, (IEnumerable<SelectListItem>)ViewBag.Locations, "-- Select Location --", new { @class = "form-select" })
+                @Html.ValidationMessageFor(x => x.LocationId, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Replace Image <span class="text-muted fw-normal">(leave blank to keep existing)</span>
+            </label>
+            @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+            {
+                <div class="mb-2">
+                    <img src="@ImageStorage.Url(Url, Model.ImagePath)" style="height:80px;object-fit:cover;border-radius:6px;" />
+                </div>
+            }
+            <input type="file" name="ImageFile" class="form-control" accept=".jpg,.jpeg,.png,image/*" capture="environment" />
+            @Html.ValidationMessage("ImagePath", "", new { @class = "text-danger" })
+        </div>
+
+        <hr />
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Reporter Name</label>
+                @Html.TextBoxFor(x => x.ReporterName, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.ReporterName, "", new { @class = "text-danger" })
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Reporter Email</label>
+                @Html.TextBoxFor(x => x.ReporterEmail, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.ReporterEmail, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <input type="submit" value="Save Changes" class="btn btn-warning" />
+            @Html.ActionLink("Back to Details", "Details", new { id = Model.ItemId }, new { @class = "btn btn-outline-info ms-2" })
+            @Html.ActionLink("Cancel", "Index", null, new { @class = "btn btn-outline-secondary ms-2" })
+        </div>
+    }
+</div>

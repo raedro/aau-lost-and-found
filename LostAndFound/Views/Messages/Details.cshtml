@@ -1,0 +1,64 @@
+@model IEnumerable<LostAndFound.Models.Message>
+
+@{
+    ViewBag.Title = "Conversation";
+    int meId = (int)ViewBag.CurrentUserId;
+    string other = (string)ViewBag.OtherUserName;
+    string ini = !string.IsNullOrWhiteSpace(other) ? other.Trim().Substring(0, 1).ToUpper() : "?";
+}
+
+@Html.ActionLink("Back to Inbox", "Inbox", "Messages", null, new { @class = "back-link" })
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="report-card" style="max-width:46rem; margin:0 auto; padding:0; overflow:hidden;">
+    <div style="padding:1.1rem 1.5rem; border-bottom:1px solid var(--aau-border); display:flex; align-items:center; gap:.75rem;">
+        <span class="msg-avatar">@ini</span>
+        <div>
+            <div style="font-weight:600; color:var(--aau-fg);">@other</div>
+            <div style="font-size:.8rem; color:var(--aau-muted);">
+                Re: @Html.ActionLink((string)ViewBag.ItemTitle, "Details", "Items", new { id = ViewBag.ItemId }, new { style = "color:var(--aau-navy); font-weight:600;" })
+            </div>
+        </div>
+    </div>
+
+    <div style="padding:1.5rem; display:flex; flex-direction:column; gap:.75rem; background:#f8fafc; max-height:58vh; overflow-y:auto;">
+        @foreach (var m in Model)
+        {
+            var mine = m.SenderId == meId;
+            <div style="display:flex; @(mine ? "justify-content:flex-end;" : "justify-content:flex-start;")">
+                <div style="max-width:80%; border-radius:16px; padding:.7rem 1rem; background:@(mine ? "var(--aau-navy)" : "#fff"); color:@(mine ? "#fff" : "var(--aau-fg)"); border:1px solid @(mine ? "var(--aau-navy)" : "var(--aau-border)");">
+                    <p class="mb-1" style="white-space:pre-wrap; word-wrap:break-word;">@m.MessageText</p>
+                    <span style="font-size:.7rem; opacity:.7;">@m.Date.ToString("MMM d, HH:mm")</span>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div style="padding:1rem 1.5rem; border-top:1px solid var(--aau-border); background:#fff;">
+        @using (Html.BeginForm("Reply", "Messages", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="messageId" value="@ViewBag.AnchorId" />
+            <div class="d-flex gap-2 align-items-end">
+                <textarea name="messageText" class="form-control" rows="2"
+                          placeholder="Write a reply..." required maxlength="2000"
+                          style="resize:none;"></textarea>
+                <button type="submit" class="btn btn-primary">Send</button>
+            </div>
+        }
+    </div>
+</div>

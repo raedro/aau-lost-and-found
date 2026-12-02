@@ -1,0 +1,112 @@
+# Builds the site on every push and pull request.
+# On a push to main it also deploys to AWS Elastic Beanstalk, once the
+# repository variables and the AWS_DEPLOY_ROLE_ARN secret are set (see DEPLOY.md).
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - uses: nuget/setup-nuget@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore LostAndFound.sln
+
+      # MvcBuildViews compiles every Razor view, so a broken page fails the build
+      # here instead of failing for a visitor in production.
+      - name: Build, compile views and package
+        run: >
+          msbuild LostAndFound\LostAndFound.csproj
+          /p:Configuration=Release
+          /p:MvcBuildViews=true
+          /p:DeployOnBuild=true
+          /p:WebPublishMethod=Package
+          /p:PackageAsSingleFile=true
+          /p:DeployIisAppPath="Default Web Site"
+          /p:PackageLocation="${{ github.workspace }}\out\site.zip"
+          /m /nologo /v:minimal
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: out/site.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EB_ENVIRONMENT_NAME != ''
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: production
+    permissions:
+      id-token: write   # lets GitHub sign in to AWS with a short-lived role, no stored AWS keys
+      contents: read
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      EB_APP: ${{ vars.EB_APPLICATION_NAME }}
+      EB_ENV: ${{ vars.EB_ENVIRONMENT_NAME }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Upload and deploy new version
+        run: |
+          set -euo pipefail
+          LABEL="v${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
+          BUCKET=$(aws elasticbeanstalk create-storage-location --query S3Bucket --output text)
+          KEY="lost-and-found/${LABEL}.zip"
+
+          aws s3 cp site.zip "s3://${BUCKET}/${KEY}"
+          aws elasticbeanstalk create-application-version \
+            --application-name "$EB_APP" \
+            --version-label "$LABEL" \
+            --source-bundle S3Bucket="$BUCKET",S3Key="$KEY" \
+            --description "${GITHUB_SHA}"
+          aws elasticbeanstalk update-environment \
+            --environment-name "$EB_ENV" \
+            --version-label "$LABEL"
+
+          # Windows deployments can take several minutes; wait up to 30.
+          echo "Waiting for the environment to finish updating..."
+          for i in $(seq 1 90); do
+            read -r STATUS HEALTH VERSION <<< "$(aws elasticbeanstalk describe-environments \
+              --environment-names "$EB_ENV" \
+              --query 'Environments[0].[Status,Health,VersionLabel]' --output text)"
+            echo "  status=$STATUS health=$HEALTH version=$VERSION"
+            if [ "$STATUS" = "Ready" ]; then break; fi
+            sleep 20
+          done
+
+          if [ "$STATUS" != "Ready" ]; then
+            echo "::error::Timed out waiting for the environment. Check the Elastic Beanstalk console."
+            exit 1
+          fi
+          if [ "$VERSION" != "$LABEL" ]; then
+            echo "::error::The environment is running $VERSION, not $LABEL. The deployment was rolled back; see Events in the console."
+            exit 1
+          fi
+          if [ "$HEALTH" != "Green" ]; then
+            echo "::error::Deployed, but health is $HEALTH. See Events and Logs in the Elastic Beanstalk console."
+            exit 1
+          fi
+          echo "Deployed $LABEL"

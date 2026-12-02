@@ -1,0 +1,138 @@
+@model LostAndFound.Models.Item
+
+@{
+    ViewBag.Title = "Report Item";
+    var selType = string.IsNullOrEmpty(Model.ItemType) ? "Lost" : Model.ItemType;
+}
+
+@Html.ActionLink("Back to Items", "Index", null, new { @class = "back-link" })
+
+<div class="report-head">
+    <h1>Report an Item</h1>
+    <p>Submit details about a lost or found item to help return it to its owner.</p>
+</div>
+
+<div class="report-card">
+    @using (Html.BeginForm("Create", "Items", FormMethod.Post, new { enctype = "multipart/form-data", id = "reportForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+        @Html.Hidden("Status", "Pending")
+
+        <div class="report-step">
+            <div class="step-title"><span class="step-badge">1</span> What would you like to report?</div>
+            <div class="type-grid">
+                <label class="type-option lost @(selType == "Lost" ? "sel" : "")" data-type="Lost">
+                    <input type="radio" name="ItemType" value="Lost" @(selType == "Lost" ? "checked" : "") />
+                    <span>
+                        <span class="t">I lost something</span>
+                        <span class="d">A personal item is missing</span>
+                    </span>
+                </label>
+                <label class="type-option found @(selType == "Found" ? "sel" : "")" data-type="Found">
+                    <input type="radio" name="ItemType" value="Found" @(selType == "Found" ? "checked" : "") />
+                    <span>
+                        <span class="t">I found something</span>
+                        <span class="d">I picked up an item that isn't mine</span>
+                    </span>
+                </label>
+            </div>
+            @Html.ValidationMessageFor(x => x.ItemType, "", new { @class = "text-danger d-block mt-2" })
+        </div>
+
+        <div class="report-step">
+            <div class="step-title"><span class="step-badge">2</span> Item details</div>
+            <div class="row">
+                <div class="col-12 mb-3">
+                    @Html.LabelFor(x => x.Title, new { @class = "form-label" })
+                    @Html.TextBoxFor(x => x.Title, new { @class = "form-control", placeholder = "e.g. Blue Dell Laptop, Keys on a red lanyard..." })
+                    @Html.ValidationMessageFor(x => x.Title, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Category</label>
+                    @Html.DropDownList("CategoryId", (IEnumerable<SelectListItem>)ViewBag.Categories, "-- Select Category --", new { @class = "form-select" })
+                    @Html.ValidationMessageFor(x => x.CategoryId, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" id="locationLabel">Location</label>
+                    @Html.DropDownList("LocationId", (IEnumerable<SelectListItem>)ViewBag.Locations, "-- Select Location --", new { @class = "form-select" })
+                    @Html.ValidationMessageFor(x => x.LocationId, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" id="dateLabel" for="Date">Date</label>
+                    @Html.TextBoxFor(x => x.Date, new { @class = "form-control", type = "date", id = "Date" })
+                    @Html.ValidationMessageFor(x => x.Date, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Item Image <span class="text-muted fw-normal">(JPG, JPEG, PNG &ndash; optional)</span></label>
+                    <input type="file" name="ImageFile" class="form-control" accept=".jpg,.jpeg,.png,image/*" capture="environment" />
+                    @Html.ValidationMessage("ImagePath", "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-12 mb-1">
+                    @Html.LabelFor(x => x.Description, new { @class = "form-label" })
+                    @Html.TextAreaFor(x => x.Description, new { @class = "form-control", rows = "4", id = "Description", placeholder = "Provide details like color, brand, distinct marks, contents, etc." })
+                    @Html.ValidationMessageFor(x => x.Description, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="report-step">
+            <div class="step-title"><span class="step-badge">3</span> Your contact information</div>
+            <p class="text-muted" style="font-size:.85rem; margin-top:-.5rem;">This is how the @(selType == "Lost" ? "finder" : "owner") will reach you. Pre-filled from your account.</p>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Reporter Name</label>
+                    @Html.TextBoxFor(x => x.ReporterName, new { @class = "form-control", placeholder = "Your full name" })
+                    @Html.ValidationMessageFor(x => x.ReporterName, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Reporter Email</label>
+                    @Html.TextBoxFor(x => x.ReporterEmail, new { @class = "form-control", placeholder = "you@aau.edu.jo" })
+                    @Html.ValidationMessageFor(x => x.ReporterEmail, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+            @Html.ActionLink("Cancel", "Index", null, new { @class = "btn btn-outline-secondary" })
+            <input type="submit" value="Submit Report" class="btn btn-primary" />
+        </div>
+    }
+</div>
+
+@section scripts {
+    <script>
+        (function () {
+            var options = document.querySelectorAll('.type-option');
+            var dateLabel = document.getElementById('dateLabel');
+            var locationLabel = document.getElementById('locationLabel');
+            var desc = document.getElementById('Description');
+
+            function apply(type) {
+                options.forEach(function (o) { o.classList.toggle('sel', o.getAttribute('data-type') === type); });
+                if (type === 'Lost') {
+                    if (dateLabel) dateLabel.textContent = 'Date Lost';
+                    if (locationLabel) locationLabel.textContent = 'Where did you lose it?';
+                    if (desc) desc.placeholder = 'Describe the item you lost: color, brand, contents, distinct marks...';
+                } else {
+                    if (dateLabel) dateLabel.textContent = 'Date Found';
+                    if (locationLabel) locationLabel.textContent = 'Where did you find it?';
+                    if (desc) desc.placeholder = 'Describe the item you found: color, brand, condition, where exactly...';
+                }
+            }
+
+            options.forEach(function (o) {
+                o.addEventListener('click', function () {
+                    var input = o.querySelector('input');
+                    if (input) { input.checked = true; apply(o.getAttribute('data-type')); }
+                });
+            });
+
+            var checked = document.querySelector('.type-option input:checked');
+            apply(checked ? checked.value : 'Lost');
+        })();
+    </script>
+}

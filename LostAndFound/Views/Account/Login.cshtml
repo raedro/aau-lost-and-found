@@ -1,0 +1,54 @@
+@{
+    ViewBag.Title = "AAU Login";
+}
+
+<div class="auth-wrap">
+    <div class="auth-head">
+        <img src="@Url.Content("~/Content/images/aau-logo.jpg")" alt="AAU Logo" class="auth-logo" />
+        <h1 class="auth-title">Al-Ahliyya Amman University</h1>
+        <p class="auth-sub">Lost &amp; Found System</p>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-card-head">
+            <h2>Log in</h2>
+            <p>Enter your Student ID and password to access your account</p>
+        </div>
+
+        <div class="auth-card-body">
+            @if (TempData["RegisterSuccess"] != null)
+            {
+                <div class="alert alert-success">@TempData["RegisterSuccess"]</div>
+            }
+            @if (ViewBag.Message != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Message</div>
+            }
+
+            @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Student ID</label>
+                    <input type="text" name="studentId" class="form-control"
+                           placeholder="e.g. 2021012345" required autofocus />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control"
+                           placeholder="Enter password" required />
+                </div>
+
+                <div class="d-grid">
+                    <input type="submit" value="Log in" class="btn btn-primary" />
+                </div>
+            }
+        </div>
+
+        <div class="auth-foot">
+            Don't have an account? @Html.ActionLink("Register here", "Register", "Account")
+        </div>
+    </div>
+</div>
